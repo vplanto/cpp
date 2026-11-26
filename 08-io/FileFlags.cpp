@@ -1,6 +1,5 @@
 #include <fstream>
 #include <iostream>
-#include <limits>
 #include <string>
 using namespace std;
 
@@ -17,32 +16,26 @@ int main() {
 
   // Читання та обробка даних
   while (getline(file, line)) {
-    // Перевірка стану файлового потоку через прапорці стану:
-    if (file.bad()) {
-      // bad() - критична помилка (наприклад, помилка диска)
-      cerr << "Bad file operation." << endl;
-      break;
-    } else if (file.fail()) {
-      // fail() - помилка формату або логічна помилка (наприклад, некоректні дані)
-      cerr << "Fail bit set - possible format error or read error." << endl;
-      file.clear();  // Скидання прапорця помилки
-      // ignore() - пропуск символів до '\n' або до максимальної кількості
-      file.ignore(numeric_limits<streamsize>::max(), '\n');
-    } else if (file.eof()) {
-      // eof() - досягнуто кінця файлу
-      cout << "Reached end of file." << endl;
-      break;
-    } else if (file.good()) {
-      // good() - потік у нормальному стані, операція успішна
-      cout << "Read line: " << line << endl;
-    }
+    cout << "Read line: " << line << endl;
+  }
+
+  // Перевірка причини завершення циклу через прапорці стану:
+  if (file.bad()) {
+    // bad() - критична помилка I/O (наприклад, відмова носія)
+    cerr << "Bad file operation." << endl;
+  } else if (file.eof()) {
+    // eof() - нормальне досягнення кінця файлу
+    cout << "Reached end of file." << endl;
+  } else if (file.fail()) {
+    // fail() - логічна помилка або помилка формату без досягнення EOF
+    cerr << "Fail bit set - possible format error or read error." << endl;
   }
 
   // Очищення прапорців та закриття файлу
   file.clear();
   file.close();
 
-  // Спроба відкриття файлу для запису для демонстрації обробки помилок
+  // Відкриття файлу для дозапису та демонстрація перевірки стану
   // ios::app - режим додавання (append)
   ofstream outfile("example_stream.txt", ios::app);
   if (!outfile) {
@@ -50,7 +43,7 @@ int main() {
     return 1;
   }
 
-  // Симуляція операції запису та перевірка стану
+  // Операція запису та перевірка стану потоку
   outfile << "Adding new line to file." << endl;
   if (outfile.bad()) {
     cerr << "Bad write operation." << endl;
